@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMR UltraCleaner - Advanced Clinical Data Preprocessing</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            max-width: 1000px;
+            width: 100%;
+            padding: 50px;
+        }
+
+        h1 {
+            color: #1e3c72;
+            margin-bottom: 8px;
+            font-size: 36px;
+            text-align: center;
+            font-weight: 800;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #7e22ce 0%, #ec4899 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            margin-left: 8px;
+        }
+
+        .subtitle {
+            color: #666;
+            text-align: center;
+            margin-bottom: 35px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .upload-area {
+            border: 4px dashed #2a5298;
+            border-radius: 16px;
+            padding: 50px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 25px;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%);
+            position: relative;
+        }
+
+        .upload-area:hover {
+            border-color: #7e22ce;
+            background: linear-gradient(135deg, #e8f0fe 0%, #f3e8ff 100%);
+            transform: translateY(-2px);
+        }
+
+        .upload-area.dragover {
+            border-color: #7e22ce;
+            background: linear-gradient(135deg, #dbeafe 0%, #e9d5ff 100%);
+            transform: scale(1.02);
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            margin-bottom: 15px;
+        }
+
+        .upload-text {
+            color: #1e3c72;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .upload-subtext {
+            color: #666;
+            font-size: 14px;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .options-panel {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .options-title {
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-item:hover {
+            background: #f0f4ff;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #7e22ce;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 35px rgba(126, 34, 206, 0.4);
+        }
+
+        .btn:disabled {
+            background: #cbd5e1;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 15px 35px rgba(16, 185, 129, 0.4);
+        }
+
+        .results {
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+        }
+
+        .preview {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .preview-title {
+            font-weight: 700;
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .preview-content {
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            color: #1e293b;
+        }
+
+        .preview-content strong {
+            font-weight: 700;
+            color: #1e3c72;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .note-separator {
+            color: #7e22ce;
+            font-weight: 700;
+            text-align: center;
+            margin: 15px 0;
+            padding: 10px 0;
+            border-top: 3px solid #7e22ce;
+            border-bottom: 3px solid #7e22ce;
+            background: linear-gradient(135deg, #f3e8ff 0%, #e9d5ff 100%);
+            letter-spacing: 2px;
+            font-size: 10px;
+        }
+
+        .progress-bar {
+            display: none;
+            width: 100%;
+            height: 10px;
+            background: #e2e8f0;
+            border-radius: 20px;
+            overflow: hidden;
+            margin: 25px 0;
+        }
+
+        .progress-bar.show {
+            display: block;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1e3c72 0%, #7e22ce 50%, #ec4899 100%);
+            width: 0%;
+            transition: width 0.4s ease;
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            color: #065f46;
+            border: 2px solid #34d399;
+        }
+
+        .file-info {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #fbbf24;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #78350f;
+            font-weight: 600;
+        }
+
+        .removed-items {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+        }
+
+        .removed-item {
+            font-size: 12px;
+            color: #475569;
+            padding: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            font-family: 'SF Mono', Monaco, 'Courier New', monospace;
+        }
+
+        .removed-item:last-child {
+            border-bottom: none;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .stats {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #1e3c72 0%, #7e22ce 100%);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #7e22ce 0%, #ec4899 100%);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⚡ EMR UltraCleaner <span class="badge">ULTRA</span></h1>
+        <p class="subtitle">Advanced RTF/EMR preprocessing engine that strips all formatting,<br>table structures, HYPERLINKs, and noise while preserving 100% clinical content<br>with clear visual separation between individual notes</p>
+
+        <div class="upload-area" id="uploadArea">
+            <div class="upload-icon">📋</div>
+            <div class="upload-text">Drop EMR/RTF file here or click to browse</div>
+            <div class="upload-subtext">Supports .rtf, .txt, .csv, .dat, .emr, .log files • Handles massive files efficiently</div>
+            <input type="file" id="fileInput" accept=".rtf,.txt,.csv,.dat,.emr,.log">
+        </div>
+
+        <div class="options-panel">
+            <div class="options-title">⚙️ Ultra Cleaning Options</div>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="stripRTF" checked>
+                    <label for="stripRTF">Strip RTF Formatting</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="removeTables" checked>
+                    <label for="removeTables">Remove Table Structures</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="removeHeaders" checked>
+                    <label for="removeHeaders">Remove Headers/Footers</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="removeMetadata" checked>
+                    <label for="removeMetadata">Remove Metadata</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="removeUI" checked>
+                    <label for="removeUI">Remove UI Elements</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="normalizeWhitespace" checked>
+                    <label for="normalizeWhitespace">Normalize Whitespace</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="removeEmpty" checked>
+                    <label for="removeEmpty">Remove Empty Lines</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="deduplicateLines" checked>
+                    <label for="deduplicateLines">Deduplicate Lines</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="boldHeaders" checked>
+                    <label for="boldHeaders">Bold Note Headers & Dates</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="file-info" id="fileInfo" style="display: none;"></div>
+
+        <button class="btn" id="processBtn" disabled>⚡ ULTRA CLEAN EMR FILE</button>
+
+        <div class="progress-bar" id="progressBar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="alert alert-success">
+                ✅ EMR file ultra-cleaned successfully! All clinical content preserved, all noise removed.
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="originalLines">0</div>
+                    <div class="stat-label">Original Lines</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="cleanedLines">0</div>
+                    <div class="stat-label">Cleaned Lines</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="compressionRatio">0%</div>
+                    <div class="stat-label">Size Reduction</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="processingTime">0ms</div>
+                    <div class="stat-label">Processing Time</div>
+                </div>
+            </div>
+
+            <div class="preview">
+                <div class="preview-title">📄 Ultra-Cleaned Output Preview</div>
+                <div class="preview-content" id="previewContent"></div>
+            </div>
+
+            <button class="btn btn-secondary" id="downloadBtn">
+                💾 DOWNLOAD ULTRA-CLEANED FILE
+            </button>
+
+            <div class="removed-items">
+                <div class="preview-title">🗑️ Removed Elements Sample</div>
+                <div id="removedList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        // ULTRA EMR CLEANER ENGINE
+        // ============================================================
+
+        let fileContent = '';
+        let cleanedContent = '';
+        let fileName = '';
+        let processingStats = {
+            originalLines: 0,
+            cleanedLines: 0,
+            originalSize: 0,
+            cleanedSize: 0,
+            processingTime: 0,
+            removedItems: []
+        };
+
+        // DOM elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const processBtn = document.getElementById('processBtn');
+        const progressBar = document.getElementById('progressBar');
+        const progressFill = document.getElementById('progressFill');
+        const results = document.getElementById('results');
+        const downloadBtn = document.getElementById('downloadBtn');
+
+        // Event listeners
+        uploadArea.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+        uploadArea.addEventListener('dragover', handleDragOver);
+        uploadArea.addEventListener('dragleave', handleDragLeave);
+        uploadArea.addEventListener('drop', handleDrop);
+        processBtn.addEventListener('click', processEMR);
+        downloadBtn.addEventListener('click', downloadCleanedFile);
+
+        // File handling
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) loadFile(file);
+        }
+
+        function handleDragOver(e) {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        }
+
+        function handleDragLeave(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+        }
+
+        function handleDrop(e) {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) loadFile(file);
+        }
+
+        function loadFile(file) {
+            fileName = file.name;
+            const reader = new FileReader();
+
+            reader.onload = function(e) {
+                fileContent = e.target.result;
+                processingStats.originalSize = new Blob([fileContent]).size;
+                processingStats.originalLines = fileContent.split('\n').length;
+
+                fileInfo.innerHTML = `📁 <strong>${escapeHtml(fileName)}</strong> loaded (${formatBytes(processingStats.originalSize)}, ${processingStats.originalLines.toLocaleString()} lines)`;
+                fileInfo.style.display = 'block';
+                processBtn.disabled = false;
+                results.classList.remove('show');
+            };
+
+            reader.readAsText(file);
+        }
+
+        // ============================================================
+        // ULTRA CLEANING ENGINE - RTF & EMR PROCESSOR
+        // ============================================================
+
+        function processEMR() {
+            const startTime = performance.now();
+
+            // Show progress
+            progressBar.classList.add('show');
+            processBtn.disabled = true;
+            progressFill.style.width = '20%';
+
+            // Get options
+            const options = {
+                stripRTF: document.getElementById('stripRTF').checked,
+                removeTables: document.getElementById('removeTables').checked,
+                removeHeaders: document.getElementById('removeHeaders').checked,
+                removeMetadata: document.getElementById('removeMetadata').checked,
+                removeUI: document.getElementById('removeUI').checked,
+                normalizeWhitespace: document.getElementById('normalizeWhitespace').checked,
+                removeEmpty: document.getElementById('removeEmpty').checked,
+                deduplicateLines: document.getElementById('deduplicateLines').checked,
+                boldHeaders: document.getElementById('boldHeaders').checked
+            };
+
+            // Reset stats
+            processingStats.removedItems = [];
+
+            // Process with staged delays
+            setTimeout(() => {
+                progressFill.style.width = '40%';
+
+                // STAGE 1: Strip RTF if needed
+                let content = fileContent;
+                if (options.stripRTF && (fileName.toLowerCase().endsWith('.rtf') || content.includes('\\rtf'))) {
+                    content = stripRTFFormatting(content);
+                }
+
+                setTimeout(() => {
+                    progressFill.style.width = '60%';
+
+                    // STAGE 2: Remove table structures
+                    if (options.removeTables) {
+                        content = removeTableStructures(content);
+                    }
+
+                    setTimeout(() => {
+                        progressFill.style.width = '80%';
+
+                        // STAGE 3: Deep clean clinical content
+                        cleanedContent = ultraCleanContent(content, options);
+
+                        setTimeout(() => {
+                            progressFill.style.width = '100%';
+
+                            // Calculate final stats
+                            const endTime = performance.now();
+                            processingStats.processingTime = Math.round(endTime - startTime);
+                            processingStats.cleanedSize = new Blob([cleanedContent]).size;
+                            processingStats.cleanedLines = cleanedContent.split('\n').filter(l => l.trim()).length;
+
+                            const reduction = ((processingStats.originalSize - processingStats.cleanedSize) / processingStats.originalSize * 100).toFixed(1);
+
+                            // Update UI
+                            document.getElementById('originalLines').textContent = processingStats.originalLines.toLocaleString();
+                            document.getElementById('cleanedLines').textContent = processingStats.cleanedLines.toLocaleString();
+                            document.getElementById('compressionRatio').textContent = reduction + '%';
+                            document.getElementById('processingTime').textContent = processingStats.processingTime + 'ms';
+
+                            const previewLines = cleanedContent.split('\n').slice(0, 50).join('\n');
+                            const previewHTML = renderMarkdownBold(previewLines + '\n\n... [showing first 50 lines]');
+                            document.getElementById('previewContent').innerHTML = previewHTML;
+
+                            // Show removed items
+                            const removedList = document.getElementById('removedList');
+                            removedList.innerHTML = processingStats.removedItems
+                                .slice(0, 30)
+                                .map(item => `<div class="removed-item">${escapeHtml(item)}</div>`)
+                                .join('');
+
+                            // Show results
+                            results.classList.add('show');
+                            setTimeout(() => {
+                                progressBar.classList.remove('show');
+                                processBtn.disabled = false;
+                                progressFill.style.width = '0%';
+                            }, 500);
+                        }, 200);
+                    }, 200);
+                }, 200);
+            }, 200);
+        }
+
+        // ============================================================
+        // RTF STRIPPING ENGINE
+        // ============================================================
+
+        function stripRTFFormatting(rtfContent) {
+            let text = rtfContent;
+
+            // Remove HYPERLINK fields (must be done first)
+            text = text.replace(/HYPERLINK\s+"[^"]*"\s*/gi, '');
+            text = text.replace(/\{\\field\{\\*\\fldinst\s*HYPERLINK[^\}]*\}[^\}]*\}/gi, '');
+            text = text.replace(/\\field\{\\*\\fldinst[^\}]*\}/gi, '');
+            text = text.replace(/\{\\fldrslt[^\}]*\}/gi, '');
+
+            // Remove RTF header and font/color tables
+            text = text.replace(/\{\\rtf1[^\{]*\}/g, '');
+            text = text.replace(/\{\\fonttbl[^\}]*\}/g, '');
+            text = text.replace(/\{\\colortbl[^\}]*\}/g, '');
+            text = text.replace(/\{\\*\\expandedcolortbl[^\}]*\}/g, '');
+            text = text.replace(/\{\\stylesheet[^\}]*\}/g, '');
+            text = text.replace(/\{\\*\\listtable[^\}]*\}/g, '');
+            text = text.replace(/\{\\*\\listoverridetable[^\}]*\}/g, '');
+
+            // Remove all RTF control words
+            text = text.replace(/\\[a-z]+(-?\d+)?[ ]?/gi, ' ');
+
+            // Remove hex codes
+            text = text.replace(/\\'[0-9a-f]{2}/gi, ' ');
+
+            // Remove unicode markers
+            text = text.replace(/\\u\d+\?/g, ' ');
+            text = text.replace(/\\u\d+/g, ' ');
+
+            // Remove all curly braces
+            text = text.replace(/[\{\}]/g, '');
+
+            // Remove asterisks used in RTF
+            text = text.replace(/\\\*/g, '');
+
+            // Clean up backslash escapes
+            text = text.replace(/\\~/g, ' ');
+            text = text.replace(/\\-/g, '-');
+            text = text.replace(/\\_/g, '_');
+            text = text.replace(/\\\\/g, '\\');
+
+            return text;
+        }
+
+        // ============================================================
+        // TABLE STRUCTURE REMOVAL ENGINE
+        // ============================================================
+
+        function removeTableStructures(content) {
+            let text = content;
+
+            // Remove common table keywords and structures
+            const tablePatterns = [
+                /\\trowd[^\n]*/gi,
+                /\\row[^\n]*/gi,
+                /\\cell[^\n]*/gi,
+                /\\nestcell[^\n]*/gi,
+                /\\nestrow[^\n]*/gi,
+                /\\lastrow[^\n]*/gi,
+                /\\itap\d+[^\n]*/gi,
+                /\\intbl[^\n]*/gi,
+                /\\clvertal[^\n]*/gi,
+                /\\clbrd[^\n]*/gi,
+                /\\clpad[^\n]*/gi,
+                /\\clshdrawnil[^\n]*/gi,
+                /\\clcbpat\d+[^\n]*/gi,
+                /\\gaph\\cellx\d+/gi,
+                /\\trgaph\d+/gi,
+                /\\trleft-?\d+/gi,
+                /\\taflags\d+/gi,
+                /\\trwWidth\d+/gi,
+                /\\trftsWidth\d+/gi,
+                /\\trbrdrt[^\s]*/gi,
+                /\\trbrdrl[^\s]*/gi,
+                /\\trbrdrb[^\s]*/gi,
+                /\\trbrdrr[^\s]*/gi,
+                /\\brdrnil/gi,
+                /\\brdrs/gi,
+                /\\brdrw\d+/gi,
+                /\\brdrcf\d+/gi
+            ];
+
+            tablePatterns.forEach(pattern => {
+                text = text.replace(pattern, '');
+            });
+
+            return text;
+        }
+
+        // ============================================================
+        // ULTRA CONTENT CLEANING ENGINE
+        // ============================================================
+
+        function ultraCleanContent(content, options) {
+            let lines = content.split('\n');
+            let cleaned = [];
+            const seenLines = new Set();
+
+            // Ultra-aggressive patterns for non-clinical content
+            const noisePatterns = {
+                // Headers, footers, decorations
+                decoration: /^[\s\-=_*#│┌┐└┘├┤┬┴┼~`+.,'";:|<>\/\\(){}\[\]]+$/,
+                header: /^(page \d+|printed on|report date|generated by|confidential|proprietary|copyright)/i,
+
+                // Metadata and system info
+                metadata: /^(user:|system:|database:|version:|export date:|file id:|document id:)/i,
+
+                // UI elements
+                uiElement: /^(button:|tab:|menu:|click here|expand all|collapse all|\[button\]|\[tab\])/i,
+
+                // Empty or whitespace only
+                emptyLine: /^\s*$/,
+
+                // Hospital headers (non-clinical)
+                hospitalHeader: /^(hamilton general hospital|notes report|visit date:|mrn:|hcn:|legal sex:|dob:)$/i,
+
+                // Pure numbers or symbols
+                junk: /^[\d\s\-_=*#.,:;]+$/,
+
+                // RTF artifacts
+                rtfArtifact: /^(cf\d+|fs\d+|pardeftab|partightenfactor)/i
+            };
+
+            // Clinical content indicators (things we WANT to keep)
+            const clinicalIndicators = [
+                /\b(patient|diagnosis|treatment|procedure|medication|symptom|condition|history|exam|assessment|plan|note|clinical|medical|physician|doctor|nurse|therapy|surgery|lab|test|result|finding|impression|recommendation)\b/i,
+                /\b(mg|ml|mcg|units|dose|administered|prescribed|ordered)\b/i,
+                /\b(pain|fever|nausea|vomiting|headache|fatigue|weakness|dizzy)\b/i,
+                /\b(BP|HR|temp|weight|height|O2|SpO2|RR)\b/i,
+                /^\d+\/\d+\/\d+/,  // Dates
+                /\d+:\d+/,          // Times
+                /\b[A-Z][a-z]+,\s+[A-Z][a-z]+\b/  // Names (e.g., "Doe, John")
+            ];
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i];
+
+                // Normalize whitespace if option enabled
+                if (options.normalizeWhitespace) {
+                    line = line.replace(/\s+/g, ' ').trim();
+                }
+
+                // Skip empty lines if option enabled
+                if (options.removeEmpty && noisePatterns.emptyLine.test(line)) {
+                    continue;
+                }
+
+                // Skip if line is too short (likely noise)
+                if (line.length < 2) {
+                    continue;
+                }
+
+                let shouldRemove = false;
+                let reason = '';
+
+                // Check against noise patterns
+                if (options.removeHeaders && (noisePatterns.decoration.test(line) || noisePatterns.header.test(line) || noisePatterns.hospitalHeader.test(line))) {
+                    shouldRemove = true;
+                    reason = 'Header/Decoration';
+                }
+                else if (options.removeMetadata && noisePatterns.metadata.test(line)) {
+                    shouldRemove = true;
+                    reason = 'Metadata';
+                }
+                else if (options.removeUI && noisePatterns.uiElement.test(line)) {
+                    shouldRemove = true;
+                    reason = 'UI Element';
+                }
+                else if (noisePatterns.rtfArtifact.test(line)) {
+                    shouldRemove = true;
+                    reason = 'RTF Artifact';
+                }
+                else if (noisePatterns.junk.test(line)) {
+                    shouldRemove = true;
+                    reason = 'Junk/Noise';
+                }
+
+                // Override: Keep if line contains clinical indicators
+                if (shouldRemove) {
+                    for (let indicator of clinicalIndicators) {
+                        if (indicator.test(line)) {
+                            shouldRemove = false;
+                            break;
+                        }
+                    }
+                }
+
+                if (shouldRemove) {
+                    if (processingStats.removedItems.length < 100) {
+                        processingStats.removedItems.push(`${reason}: "${line.substring(0, 80)}${line.length > 80 ? '...' : ''}"`);
+                    }
+                } else if (line.length > 0) {
+                    // Deduplicate if option enabled
+                    if (options.deduplicateLines) {
+                        const lineKey = line.toLowerCase().trim();
+                        if (!seenLines.has(lineKey)) {
+                            seenLines.add(lineKey);
+                            cleaned.push(line);
+                        }
+                    } else {
+                        cleaned.push(line);
+                    }
+                }
+            }
+
+            // Final pass: remove excessive blank lines
+            let result = cleaned.join('\n');
+            result = result.replace(/\n{3,}/g, '\n\n');  // Max 2 consecutive newlines
+
+            // Format note headers with bold if option enabled
+            if (options.boldHeaders) {
+                result = formatNoteHeaders(result);
+            }
+
+            return result.trim();
+        }
+
+        // ============================================================
+        // INTELLIGENT NOTE HEADER FORMATTING ENGINE
+        // ============================================================
+
+        function formatNoteHeaders(content) {
+            let lines = content.split('\n');
+
+            // STEP 1: Detect potential note boundaries with confidence scoring
+            let boundaryScores = detectNoteBoundaries(lines);
+
+            // STEP 2: Format lines based on detected boundaries
+            return formatWithBoundaries(lines, boundaryScores);
+        }
+
+        function detectNoteBoundaries(lines) {
+            // Score each line for how likely it is to be a note boundary
+            let scores = new Array(lines.length).fill(0);
+
+            // Pattern definitions for intelligent detection
+            const patterns = {
+                // Strong standalone date indicators
+                strongDate: /^(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{2}[\/\-]\d{2})(\s+\d{1,2}:\d{2}(\s*[AP]M)?|\s+\d{4})?$/i,
+                writtenDate: /^(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?\s+\d{1,2},?\s+\d{4}$/i,
+                dateWithTime: /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\s+\d{1,2}:\d{2}(\s*[AP]M)?$/i,
+
+                // Date with prefix (strong indicator)
+                datePrefix: /^(Encounter Date|Date of Service|Date|Visit Date|Note Date|Service Date|DOS)(\s*:|\s+)/i,
+
+                // Provider name patterns
+                provider: /^([A-Z][a-z]+(\s+[A-Z]\.?)?\s+[A-Z][a-z]+,?\s+(MD|DO|NP|PA|RN|Dr\.|M\.D\.|D\.O\.))/i,
+                providerWithBy: /^.*?\s+by\s+([A-Z][a-z]+(\s+[A-Z]\.?)?\s+[A-Z][a-z]+,\s+(MD|DO|NP|PA|RN))/i,
+                drPrefix: /^(Dr\.?|Doctor)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)$/i,
+
+                // Note type indicators
+                strongNoteType: /^(Progress Notes?|Addendum|Admission Note|Discharge Note|Discharge Summary|Consultation Note?|Operative Note|Op Note|Procedure Note|Post[- ]?procedure Note|H&P|History and Physical)/i,
+                noteTypeWithTime: /^(\d{1,2}:\d{2}|\d{1,2}\s*[AP]M)\s*[\.\-]\s+.*(note|assessment|consultation)/i,
+                specialtyNote: /^(Neurosurgery|Cardiology|Oncology|Radiology|Surgery|Medicine|Anesthesia)\s+(progress note|procedure note|post.?procedure note|consultation|note)/i,
+
+                // Section headers (NOT note boundaries)
+                sectionHeader: /^(Assessment|Plan|A\/P|Subjective|Objective|HPI|Chief Complaint|Physical Exam|Diagnosis|Impression|Treatment|Recommendations?|Vitals?|Medications?|Allergies|Lab Results?|Imaging|Orders?|MDM|Past Medical History|Past Surgical History|Family History|Social History|Indication|Findings|Complications)(\s*:)?$/i,
+
+                // Role indicators
+                roleIndicator: /^(Physician|Attending|Resident|Fellow|Intern|Consultant|Surgeon|Specialist)(\s*:)?$/i,
+
+                // Specialty line
+                specialtyLine: /^(Specialty|Service|Department)(\s*:)\s*(.+)$/i,
+
+                // False positive patterns (dates/names embedded in content)
+                embeddedDate: /\b(seen on|seen|admitted on|discharged on|scheduled for|follow.?up on|consulted on|referred on|previously seen)\s+\d{1,2}[\/\-]\d{1,2}/i,
+                embeddedProvider: /\b(consulted|discussed with|called|notified|spoke with|paged|contacted)\s+(Dr\.?|Doctor)/i
+            };
+
+            // Score each line
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                let score = 0;
+
+                // Skip very long lines (likely content, not headers)
+                if (line.length > 100) continue;
+
+                // Skip empty lines
+                if (line.length === 0) continue;
+
+                // Check for false positives first - embedded dates/names in content
+                if (patterns.embeddedDate.test(line) || patterns.embeddedProvider.test(line)) {
+                    score -= 100; // Strong negative score
+                    scores[i] = score;
+                    continue;
+                }
+
+                // Strong indicators (high scores)
+                if (patterns.strongDate.test(line) || patterns.writtenDate.test(line) || patterns.dateWithTime.test(line)) {
+                    score += 40;
+                }
+
+                if (patterns.datePrefix.test(line)) {
+                    score += 50; // Very strong - dates with prefixes are almost always boundaries
+                }
+
+                if (patterns.provider.test(line) || patterns.providerWithBy.test(line)) {
+                    score += 35;
+                }
+
+                if (patterns.drPrefix.test(line)) {
+                    score += 30;
+                }
+
+                if (patterns.strongNoteType.test(line)) {
+                    score += 45;
+                }
+
+                if (patterns.noteTypeWithTime.test(line) || patterns.specialtyNote.test(line)) {
+                    score += 40;
+                }
+
+                if (patterns.roleIndicator.test(line)) {
+                    score += 15; // Moderate - helps confirm but not standalone
+                }
+
+                if (patterns.specialtyLine.test(line)) {
+                    score += 20;
+                }
+
+                // Section headers are NOT note boundaries
+                if (patterns.sectionHeader.test(line)) {
+                    score = 0; // Reset - these are section headers, not note boundaries
+                }
+
+                scores[i] = score;
+            }
+
+            // STEP 2: Look for clusters of high-scoring lines (within 5-line window)
+            // A true note boundary typically has multiple signals close together
+            let clusterScores = new Array(lines.length).fill(0);
+
+            for (let i = 0; i < lines.length; i++) {
+                let windowScore = 0;
+                let windowStart = Math.max(0, i - 2);
+                let windowEnd = Math.min(lines.length - 1, i + 3);
+
+                for (let j = windowStart; j <= windowEnd; j++) {
+                    windowScore += scores[j];
+                }
+
+                clusterScores[i] = windowScore;
+            }
+
+            // STEP 3: Identify true boundaries (cluster score > threshold)
+            let boundaries = new Array(lines.length).fill(false);
+            let BOUNDARY_THRESHOLD = 60; // Require significant evidence
+
+            for (let i = 0; i < lines.length; i++) {
+                // Must have decent individual score AND good cluster score
+                if (scores[i] >= 25 && clusterScores[i] >= BOUNDARY_THRESHOLD) {
+                    boundaries[i] = true;
+                }
+            }
+
+            // STEP 4: Merge closely spaced boundaries (within 10 lines) into single note
+            // This prevents multiple timestamps/dates in same note from creating separate boundaries
+            boundaries = mergeCloselySpacedBoundaries(lines, boundaries);
+
+            return { scores, boundaries };
+        }
+
+        function mergeCloselySpacedBoundaries(lines, boundaries) {
+            let merged = [...boundaries];
+            let MIN_NOTE_LENGTH = 10; // Minimum lines between true note boundaries
+
+            // Find all boundary indices
+            let boundaryIndices = [];
+            for (let i = 0; i < merged.length; i++) {
+                if (merged[i]) {
+                    boundaryIndices.push(i);
+                }
+            }
+
+            // If we have multiple boundaries close together, keep only the first one
+            // UNLESS there's substantial content between them
+            for (let i = 0; i < boundaryIndices.length - 1; i++) {
+                let currentIdx = boundaryIndices[i];
+                let nextIdx = boundaryIndices[i + 1];
+                let distance = nextIdx - currentIdx;
+
+                // If boundaries are very close (within 10 lines)
+                if (distance <= MIN_NOTE_LENGTH) {
+                    // Count non-empty content lines between them
+                    let contentLines = 0;
+                    for (let j = currentIdx + 1; j < nextIdx; j++) {
+                        let line = lines[j].trim();
+                        // Check if it's substantial content (not just labels/headers)
+                        if (line.length > 30 && !isJustLabel(line)) {
+                            contentLines++;
+                        }
+                    }
+
+                    // If there's no substantial content, merge them (remove the second boundary)
+                    if (contentLines < 3) {
+                        merged[nextIdx] = false;
+                    }
+                }
+            }
+
+            return merged;
+        }
+
+        function isJustLabel(line) {
+            // Check if line is just a label/field name without content
+            const labelPatterns = [
+                /^(Case Time|Procedures?|Surgeons?|Location|Date|Time|Service|Department|Specialty|Attending|Resident|Fellow)(\s*:)?$/i,
+                /^(Preoperative Diagnosis|Postoperative Diagnosis|Procedure Performed|Indication|Findings|Complications|Estimated Blood Loss|EBL)(\s*:)?$/i,
+                /^[A-Z][a-z]+(\s+[A-Z][a-z]+)?(\s*:)?$/  // Generic "Word:" or "Word Word:" pattern
+            ];
+
+            for (let pattern of labelPatterns) {
+                if (pattern.test(line)) {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        function formatWithBoundaries(lines, boundaryInfo) {
+            let formatted = [];
+            let { scores, boundaries } = boundaryInfo;
+            let lastBoundaryIndex = -10; // Track last boundary to avoid duplicates
+            let inNoteHeader = false; // Track if we're in the header section of a note
+            let headerLineCount = 0; // Count lines since boundary
+
+            // Pattern definitions for formatting
+            const patterns = {
+                strongDate: /^(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}|\d{4}[\/\-]\d{2}[\/\-]\d{2})(\s+\d{1,2}:\d{2}(\s*[AP]M)?|\s+\d{4})?$/i,
+                writtenDate: /^(January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.?\s+\d{1,2},?\s+\d{4}$/i,
+                dateWithTime: /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}\s+\d{1,2}:\d{2}(\s*[AP]M)?$/i,
+                datePrefix: /^(Encounter Date|Date of Service|Date|Visit Date|Note Date|Service Date|DOS)(\s*:|\s+)\s*(.+)$/i,
+                provider: /^([A-Z][a-z]+(\s+[A-Z]\.?)?\s+[A-Z][a-z]+,?\s+(MD|DO|NP|PA|RN|Dr\.|M\.D\.|D\.O\.))/i,
+                providerWithBy: /^.*?\s+by\s+([A-Z][a-z]+(\s+[A-Z]\.?)?\s+[A-Z][a-z]+,\s+(MD|DO|NP|PA|RN))/i,
+                drPrefix: /^(Dr\.?|Doctor)\s+([A-Z][a-z]+\s+[A-Z][a-z]+)/i,
+                noteType: /^(Progress Notes?|Addendum|Admission Note|Discharge Note|Consultation|Operative Note|Op Note|Procedure Note|Post[- ]?procedure Note|H&P)/i,
+                noteTypeWithTime: /^(\d{1,2}:\d{2}|\d{1,2}\s*[AP]M)\s*[\.\-]\s+.*(note|assessment)/i,
+                specialtyNote: /^(Neurosurgery|Cardiology|Oncology|Radiology|Surgery|Medicine)\s+(progress note|procedure note|post.?procedure note|consultation|note)/i,
+                sectionHeader: /^(Assessment|Plan|A\/P|Subjective|Objective|HPI|Chief Complaint|CC|Physical Exam|PE|Diagnosis|Diagnoses|Impression|Treatment|Recommendations?|Vitals?|Medications?|Allergies|Lab Results?|Imaging|Orders?|MDM|Past Medical History|PMH|Past Surgical History|PSH|Family History|Social History|Indication|Findings|Complications|Preoperative Diagnosis|Postoperative Diagnosis|Procedure Performed)(\s*:)?$/i,
+                specialtyLine: /^(Specialty|Service|Department)(\s*:)\s*(.+)$/i,
+
+                // Additional header metadata patterns (within first 10 lines of note)
+                headerMeta: /^(Resident|Attending|Fellow|Intern|Case Time|Procedures?|Surgeons?|Location|Procedure Performed)(\s*:)?$/i
+            };
+
+            for (let i = 0; i < lines.length; i++) {
+                let line = lines[i].trim();
+                let formattedLine = line;
+
+                // Check if this is a note boundary
+                if (boundaries[i]) {
+                    // Add separator before the boundary (not at the start)
+                    if (formatted.length > 0) {
+                        formatted.push('');
+                        formatted.push('═'.repeat(80));
+                        formatted.push('');
+                    }
+                    lastBoundaryIndex = i;
+                    inNoteHeader = true;
+                    headerLineCount = 0;
+
+                    // Format the MAIN boundary line with emoji
+                    if (patterns.strongDate.test(line) || patterns.writtenDate.test(line) || patterns.dateWithTime.test(line)) {
+                        formattedLine = `**📅 ${line}**`;
+                    }
+                    else if (patterns.datePrefix.test(line)) {
+                        formattedLine = line.replace(patterns.datePrefix, '**📅 $1$2 $3**');
+                    }
+                    else if (patterns.provider.test(line) || patterns.providerWithBy.test(line) || patterns.drPrefix.test(line)) {
+                        formattedLine = `**👤 ${line}**`;
+                    }
+                    else if (patterns.noteType.test(line) || patterns.noteTypeWithTime.test(line) || patterns.specialtyNote.test(line)) {
+                        formattedLine = `**📝 ${line}**`;
+                    }
+                    else {
+                        formattedLine = `**${line}**`; // Default bold for boundaries
+                    }
+                }
+                // Within first 15 lines after boundary: format as header metadata (NO emoji)
+                else if (inNoteHeader && headerLineCount < 15) {
+                    headerLineCount++;
+
+                    // Stop treating as header once we hit substantial content
+                    if (line.length > 50 && !isJustLabel(line)) {
+                        inNoteHeader = false;
+                    }
+
+                    // Format dates/providers in header section WITHOUT emoji (already in note)
+                    if (patterns.strongDate.test(line) || patterns.writtenDate.test(line) || patterns.dateWithTime.test(line)) {
+                        formattedLine = `**${line}**`; // Bold but NO emoji
+                    }
+                    else if (patterns.datePrefix.test(line)) {
+                        formattedLine = `**${line}**`; // Bold but NO emoji
+                    }
+                    else if (patterns.provider.test(line) || patterns.providerWithBy.test(line) || patterns.drPrefix.test(line)) {
+                        formattedLine = `**${line}**`; // Bold but NO emoji
+                    }
+                    else if (patterns.noteType.test(line) || patterns.specialtyNote.test(line)) {
+                        formattedLine = `**${line}**`; // Bold but NO emoji
+                    }
+                    else if (patterns.headerMeta.test(line)) {
+                        formattedLine = `**${line}**`; // Bold metadata
+                    }
+                    else if (patterns.sectionHeader.test(line)) {
+                        formattedLine = `**${line}**`; // Bold section header
+                        inNoteHeader = false; // End header section when we hit real content sections
+                    }
+                    else if (patterns.specialtyLine.test(line)) {
+                        formattedLine = line.replace(patterns.specialtyLine, '**$1$2** $3');
+                    }
+                }
+                // Format section headers (but don't add separators)
+                else if (patterns.sectionHeader.test(line)) {
+                    formattedLine = `**${line}**`;
+                }
+                else if (patterns.specialtyLine.test(line)) {
+                    formattedLine = line.replace(patterns.specialtyLine, '**$1$2** $3');
+                }
+
+                formatted.push(formattedLine);
+            }
+
+            return formatted.join('\n');
+        }
+
+        // ============================================================
+        // DOWNLOAD HANDLER
+        // ============================================================
+
+        function downloadCleanedFile() {
+            const extension = fileName.includes('.') ? fileName.split('.').pop() : 'txt';
+            const baseName = fileName.replace(/\.[^.]+$/, '');
+            const cleanedFileName = `${baseName}_ultra_cleaned.${extension === 'rtf' ? 'txt' : extension}`;
+
+            const blob = new Blob([cleanedContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = cleanedFileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // ============================================================
+        // UTILITY FUNCTIONS
+        // ============================================================
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return (bytes / Math.pow(k, i)).toFixed(2) + ' ' + sizes[i];
+        }
+
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        function renderMarkdownBold(text) {
+            // First escape HTML to prevent XSS
+            let escaped = escapeHtml(text);
+
+            // Convert separator lines to styled dividers
+            escaped = escaped.replace(/^═+$/gm, '<div class="note-separator">═════════════════════════════════════════════════════════════</div>');
+
+            // Convert **text** to <strong>text</strong>
+            escaped = escaped.replace(/\*\*([^\*]+)\*\*/g, '<strong>$1</strong>');
+
+            return escaped;
+        }
+    </script>
+</body>
+</html>
